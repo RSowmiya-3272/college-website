@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABC College</title>
+  <style>
+    /* Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    body { background: #f9f9f9; color: #333; line-height: 1.6; }
+
+    header {
+      background: #003366; color: #fff; padding: 15px 50px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 1000;
+    }
+    header h1 { font-size: 24px; }
+    nav ul { list-style: none; display: flex; gap: 20px; }
+    nav ul li a { color: #fff; text-decoration: none; font-weight: bold; }
+    nav ul li a:hover { color: #ffcc00; }
+
+    .hero {
+      background: url('https://picsum.photos/1600/600?college') no-repeat center/cover;
+      height: 500px; display: flex; justify-content: center; align-items: center; color: #fff;
+      text-align: center; padding: 20px;
+    }
+    .hero h2 { font-size: 50px; background: rgba(0,0,0,0.6); padding: 10px 20px; border-radius: 10px; }
+
+    section { padding: 50px 80px; }
+
+    .about, .courses, .gallery, .contact { margin-bottom: 40px; }
+    h2.section-title { text-align: center; margin-bottom: 20px; font-size: 28px; color: #003366; }
+
+    .courses .card-container {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; }
+
+    .gallery .images {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    .gallery img { width: 100%; border-radius: 10px; transition: transform 0.3s; }
+    .gallery img:hover { transform: scale(1.05); }
+
+    .contact form { max-width: 500px; margin: auto; display: flex; flex-direction: column; gap: 15px; }
+    .contact input, .contact textarea {
+      padding: 10px; border: 1px solid #ccc; border-radius: 5px;
+    }
+    .contact button {
+      background: #003366; color: #fff; padding: 10px; border: none; border-radius: 5px;
+      cursor: pointer; font-size: 16px;
+    }
+    .contact button:hover { background: #0055aa; }
+
+    footer {
+      background: #003366; color: #fff; text-align: center; padding: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>ABC College</h1>
+    <nav>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h2>Welcome to ABC College</h2>
+  </section>
+
+  <!-- About -->
+  <section class="about" id="about">
+    <h2 class="section-title">About Us</h2>
+    <p>
+      ABC College is one of the leading institutions providing world-class education.
+      We aim to nurture young minds and prepare them for a bright future with innovation, skills, and knowledge.
+    </p>
+  </section>
+
+  <!-- Courses -->
+  <section class="courses" id="courses">
+    <h2 class="section-title">Our Courses</h2>
+    <div class="card-container">
+      <div class="card">
+        <img src="https://picsum.photos/400/200?computer" alt="Computer Science">
+        <h3>B.Sc Computer Science</h3>
+        <p>Learn programming, AI, Data Science, and more.</p>
+      </div>
+      <div class="card">
+        <img src="https://picsum.photos/400/200?business" alt="Business">
+        <h3>BBA</h3>
+        <p>Develop leadership and management skills for the corporate world.</p>
+      </div>
+      <div class="card">
+        <img src="https://picsum.photos/400/200?science" alt="Science">
+        <h3>B.Sc Physics</h3>
+        <p>Explore the fundamentals of physics and modern technology.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="gallery" id="gallery">
+    <h2 class="section-title">Campus Gallery</h2>
+    <div class="images">
+      <img src="https://picsum.photos/400/300?campus1" alt="Campus 1">
+      <img src="https://picsum.photos/400/300?campus2" alt="Campus 2">
+      <img src="https://picsum.photos/400/300?campus3" alt="Campus 3">
+      <img src="https://picsum.photos/400/300?campus4" alt="Campus 4">
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact" id="contact">
+    <h2 class="section-title">Contact Us</h2>
+    <form onsubmit="return submitForm(event)">
+      <input type="text" id="name" placeholder="Your Name" required>
+      <input type="email" id="email" placeholder="Your Email" required>
+      <textarea id="message" rows="5" placeholder="Your Message" required></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 ABC College. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    // Contact Form JS
+    function submitForm(e) {
+      e.preventDefault();
+      let name = document.getElementById('name').value;
+      let email = document.getElementById('email').value;
+      let message = document.getElementById('message').value;
+      alert("Thank you " + name + "! Your message has been received.");
+      document.querySelector("form").reset();
+      return false;
+    }
+  </script>
+
+</body>
+</html>

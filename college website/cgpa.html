@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student CGPA Details</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f5f5;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    table {
+      width: 95%;
+      margin: auto;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #333;
+      color: #fff;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    select, input {
+      padding: 4px;
+    }
+    .readonly select, .readonly input {
+      border: none;
+      background: transparent;
+      pointer-events: none;
+    }
+    .login-box {
+      width: 300px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border: 1px solid #ccc;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+    .login-box input {
+      width: 90%;
+      padding: 8px;
+      margin: 5px 0;
+    }
+    .login-box button {
+      padding: 8px 15px;
+      background: #333;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .login-box button:hover {
+      background: #555;
+    }
+    #logoutBtn {
+      display: none;
+      margin: 15px auto;
+      padding: 10px 20px;
+      background: darkred;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      display: block;
+    }
+    #addStudentForm {
+      display: none;
+      width: 95%;
+      margin: 20px auto;
+      padding: 15px;
+      background: #fff;
+      border: 1px solid #ccc;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    #addStudentForm input {
+      padding: 6px;
+      margin: 5px;
+      width: 20%;
+    }
+    #addStudentForm button {
+      padding: 8px 15px;
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    #addStudentForm button:hover {
+      background: darkgreen;
+    }
+  </style>
+</head>
+<body>
+  <h2>Student CGPA Report</h2>
+
+  <!-- Login Box -->
+  <div class="login-box" id="loginBox">
+    <h3>Admin Login</h3>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <button id="logoutBtn" onclick="logout()">Logout</button>
+
+  <!-- Table -->
+  <table id="cgpaTable" class="readonly">
+    <thead>
+      <tr>
+        <th>Student Name</th>
+        <th>Sub1</th>
+        <th>Sub2</th>
+        <th>Sub3</th>
+        <th>Sub4</th>
+        <th>Sub5</th>
+        <th>Sub6</th>
+        <th>Sub7</th>
+        <th>Sub8</th>
+        <th>CGPA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" value="Arun Kumar" readonly></td>
+        <td><select><option>O</option></select></td>
+        <td><select><option>A+</option></select></td>
+        <td><select><option>A</option></select></td>
+        <td><select><option>B+</option></select></td>
+        <td><select><option>O</option></select></td>
+        <td><select><option>A+</option></select></td>
+        <td><select><option>B</option></select></td>
+        <td><select><option>A</option></select></td>
+        <td><input type="text" value="8.6" readonly></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Add Student Form -->
+  <div id="addStudentForm">
+    <h3>Add New Student</h3>
+    <input type="text" id="sName" placeholder="Student Name">
+    <button onclick="addStudent()">Add Student</button>
+  </div>
+
+  <script>
+    // Grade to Points Mapping
+    const gradePoints = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5 };
+
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "1234";
+
+    // Fill grade dropdowns
+    function fillGrades() {
+      document.querySelectorAll("#cgpaTable select").forEach(sel => {
+        let selected = sel.value;
+        sel.innerHTML = "";
+        for (let g in gradePoints) {
+          let opt = document.createElement("option");
+          opt.value = g;
+          opt.text = g;
+          if (g === selected) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.onchange = calculateAllCGPA;
+      });
+    }
+
+    // Calculate CGPA for all rows
+    function calculateAllCGPA() {
+      document.querySelectorAll("#cgpaTable tbody tr").forEach(row => {
+        let grades = row.querySelectorAll("select");
+        let total = 0, count = 0;
+        grades.forEach(sel => {
+          if (sel.value) {
+            total += gradePoints[sel.value];
+            count++;
+          }
+        });
+        if (count > 0) {
+          row.querySelector("td:last-child input").value = (total / count).toFixed(2);
+        }
+      });
+    }
+
+    // Login Function
+    function login() {
+      let user = document.getElementById("username").value;
+      let pass = document.getElementById("password").value;
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        alert("Login Successful! Now you can edit and add students.");
+        document.getElementById("cgpaTable").classList.remove("readonly");
+        document.querySelectorAll("#cgpaTable input").forEach(inp => inp.removeAttribute("readonly"));
+        document.querySelectorAll("#cgpaTable select").forEach(sel => sel.removeAttribute("disabled"));
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "block";
+        document.getElementById("addStudentForm").style.display = "block";
+      } else {
+        alert("Invalid Username or Password!");
+      }
+    }
+
+    // Logout Function
+    function logout() {
+      document.getElementById("cgpaTable").classList.add("readonly");
+      document.querySelectorAll("#cgpaTable input").forEach(inp => inp.setAttribute("readonly", true));
+      document.querySelectorAll("#cgpaTable select").forEach(sel => sel.setAttribute("disabled", true));
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("addStudentForm").style.display = "none";
+    }
+
+    // Add Student Function
+    function addStudent() {
+      let name = document.getElementById("sName").value;
+      if (!name) {
+        alert("Please enter student name!");
+        return;
+      }
+      let row = document.createElement("tr");
+      row.innerHTML = `<td><input type="text" value="${name}"></td>`;
+      for (let i = 0; i < 8; i++) {
+        let td = document.createElement("td");
+        let sel = document.createElement("select");
+        for (let g in gradePoints) {
+          let opt = document.createElement("option");
+          opt.value = g;
+          opt.text = g;
+          sel.appendChild(opt);
+        }
+        sel.onchange = calculateAllCGPA;
+        td.appendChild(sel);
+        row.appendChild(td);
+      }
+      row.innerHTML += `<td><input type="text" value="0.00"></td>`;
+      document.querySelector("#cgpaTable tbody").appendChild(row);
+      document.getElementById("sName").value = "";
+    }
+
+    // Initialize
+    fillGrades();
+    calculateAllCGPA();
+  </script>
+</body>
+</html>

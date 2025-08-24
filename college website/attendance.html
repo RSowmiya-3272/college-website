@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ABC College – Attendance (Admin)</title>
+  <style>
+    /*--- Common Styles ---*/
+    :root{
+      --pri: #003366;
+      --sec: #0055aa;
+      --ok: #00a86b;
+      --bg: #f5f7fb;
+      --card: #fff;
+      --muted: #ccc;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Arial, sans-serif; background:var(--bg); }
+    header { background:var(--pri); color:#fff; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { font-size:18px; }
+    header button { background:var(--sec); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+    header button:hover { background:var(--pri); }
+
+    .container { display:none; padding:20px; }
+    h2 { color:var(--pri); margin-bottom:12px; }
+
+    .filters { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; background:var(--card); padding:15px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+    .filters > div { display:flex; flex-direction:column; }
+    label { font-weight:bold; margin-bottom:4px; }
+    input, select, button { padding:8px; border:1px solid var(--muted); border-radius:4px; }
+    button.btn { background:var(--pri); color:#fff; border:none; cursor:pointer; }
+    button.btn:hover { background:var(--sec); }
+
+    table { width:100%; border-collapse:collapse; background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,0.1); border-radius:8px; overflow:hidden; }
+    th, td { padding:12px; text-align:center; border-bottom:1px solid #e9e9e9; }
+    th { background:var(--pri); color:#fff; }
+    tr:hover { background:#eef4ff; }
+    .action-btn { background:var(--ok); color:#fff; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; }
+    .action-btn:hover { opacity:0.9; }
+
+    /*--- Login Card ---*/
+    .auth-wrap { min-height:100vh; display:flex; justify-content:center; align-items:center; }
+    .auth-card { background:var(--card); padding:20px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); width:300px; }
+    .auth-card h3 { color:var(--pri); margin-bottom:12px; }
+    .auth-card .row { margin-bottom:10px; }
+    .auth-card label { margin-bottom:4px; display:block; }
+    .auth-card input { width:100%; padding:8px; border:1px solid var(--muted); border-radius:4px; }
+    .auth-card .error { color:#b00020; font-size:13px; margin-top:6px; display:none; }
+    .auth-card .help { font-size:12px; color:#666; margin-top:8px; }
+
+    /*--- Add Student Form ---*/
+    .add-form { background:var(--card); padding:15px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); margin-bottom:20px; }
+    .add-form .row { margin-bottom:10px; display:flex; flex-direction:column; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ABC College – Attendance (Admin)</h1>
+    <button id="logoutBtn" style="display:none;">Logout</button>
+  </header>
+
+  <!-- Login Screen -->
+  <div class="auth-wrap" id="authScreen">
+    <div class="auth-card">
+      <h3>Admin Login</h3>
+      <div class="row">
+        <label for="username">Username</label>
+        <input id="username" placeholder="admin">
+      </div>
+      <div class="row">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••">
+      </div>
+      <button class="btn" id="loginBtn" style="width:100%;">Login</button>
+      <div id="err" class="error">Invalid credentials</div>
+      <div class="help">Demo creds: <b>admin / admin123</b></div>
+    </div>
+  </div>
+
+  <!-- Attendance App -->
+  <div class="container" id="appScreen">
+    <h2>Attendance Records</h2>
+
+    <!-- Add Student Form -->
+    <div class="add-form">
+      <h3>Add New Student Record</h3>
+      <div class="row">
+        <label for="newDate">Date</label>
+        <input type="date" id="newDate">
+      </div>
+      <div class="row">
+        <label for="newReg">Reg. No</label>
+        <input type="text" id="newReg" placeholder="e.g. 2023105">
+      </div>
+      <div class="row">
+        <label for="newName">Name</label>
+        <input type="text" id="newName" placeholder="e.g. Karthik">
+      </div>
+      <div class="row">
+        <label for="newStatus">Status</label>
+        <select id="newStatus">
+          <option value="Present">Present</option>
+          <option value="Absent">Absent</option>
+          <option value="On Duty">On Duty</option>
+        </select>
+      </div>
+      <button class="btn" id="addStudentBtn">Add Student</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div>
+        <label for="fromDate">From:</label>
+        <input type="date" id="fromDate">
+      </div>
+      <div>
+        <label for="toDate">To:</label>
+        <input type="date" id="toDate">
+      </div>
+      <div>
+        <label for="search">Search:</label>
+        <input type="text" id="search" placeholder="Name or Reg.No">
+      </div>
+      <div>
+        <label for="statusAll">Set All:</label>
+        <select id="statusAll">
+          <option value="">— Select —</option>
+          <option value="Present">Present</option>
+          <option value="Absent">Absent</option>
+          <option value="On Duty">On Duty</option>
+        </select>
+      </div>
+      <button class="btn" id="applyBtn">Apply Filters</button>
+      <button class="btn" id="applyAllBtn" title="Apply Set All status">Apply All</button>
+    </div>
+
+    <!-- Attendance Table -->
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Reg. No</th><th>Name</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="attendance-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // -- Auth logic --
+    const ADMIN_USER = "admin", ADMIN_PASS = "admin123";
+    const authScreen = document.getElementById('authScreen');
+    const appScreen  = document.getElementById('appScreen');
+    const logoutBtn  = document.getElementById('logoutBtn');
+    const loginBtn   = document.getElementById('loginBtn');
+    const errDiv     = document.getElementById('err');
+
+    function showApp(){
+      authScreen.style.display = "none";
+      appScreen.style.display = "block";
+      logoutBtn.style.display = "inline-block";
+    }
+    function showLogin(){
+      authScreen.style.display = "flex";
+      appScreen.style.display = "none";
+      logoutBtn.style.display = "none";
+    }
+
+    if(localStorage.getItem("attendance_admin") === "true"){
+      showApp();
+    } else {
+      showLogin();
+    }
+
+    loginBtn.onclick = () => {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if(u===ADMIN_USER && p===ADMIN_PASS){
+        localStorage.setItem("attendance_admin","true");
+        errDiv.style.display = "none";
+        showApp();
+        renderTable(records);
+      } else {
+        errDiv.style.display = "block";
+      }
+    };
+    logoutBtn.onclick = () => {
+      localStorage.removeItem("attendance_admin");
+      showLogin();
+    };
+
+    // -- Attendance data and functions --
+    let records = [
+      { date:"2025-08-20", reg:"2023101", name:"Arun Kumar",  status:"Present" },
+      { date:"2025-08-20", reg:"2023102", name:"Priya S",     status:"On Duty" },
+      { date:"2025-08-21", reg:"2023103", name:"Vignesh R",   status:"Absent" },
+      { date:"2025-08-21", reg:"2023104", name:"Sneha L",     status:"Present" }
+    ];
+    const tbody     = document.getElementById('attendance-body');
+    const fromDate  = document.getElementById('fromDate');
+    const toDate    = document.getElementById('toDate');
+    const searchInp = document.getElementById('search');
+    const statusAll = document.getElementById('statusAll');
+
+    function renderTable(data){
+      tbody.innerHTML = "";
+      data.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.date}</td>
+          <td>${r.reg}</td>
+          <td>${r.name}</td>
+          <td>
+            <select onchange="updateStatus(${idx}, this.value)">
+              <option value="Present" ${r.status==="Present"?"selected":""}>Present</option>
+              <option value="Absent" ${r.status==="Absent"?"selected":""}>Absent</option>
+              <option value="On Duty" ${r.status==="On Duty"?"selected":""}>On Duty</option>
+            </select>
+          </td>
+          <td><button class="action-btn" onclick="deleteRecord(${idx})">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.updateStatus = (i, newStatus) => {
+      records[i].status = newStatus;
+      renderTable(applyCurrentFilter());
+    };
+
+    function deleteRecord(i){
+      if (confirm("Delete this record?")) {
+        records.splice(i,1);
+        renderTable(applyCurrentFilter());
+      }
+    }
+
+    function addStudent(){
+      const d = document.getElementById('newDate').value;
+      const rg = document.getElementById('newReg').value.trim();
+      const nm = document.getElementById('newName').value.trim();
+      const st = document.getElementById('newStatus').value;
+      if (!d||!rg||!nm){ alert("All fields required!"); return; }
+      records.push({ date:d, reg:rg, name:nm, status:st });
+      renderTable(applyCurrentFilter());
+    }
+
+    document.getElementById('addStudentBtn').onclick = addStudent;
+
+    function applyCurrentFilter(){
+      const f = fromDate.value, t = toDate.value, q = searchInp.value.toLowerCase();
+      return records.filter(r => {
+        const okDate = (!f || r.date >= f) && (!t || r.date <= t);
+        const okSearch = !q || r.reg.includes(q) || r.name.toLowerCase().includes(q);
+        return okDate && okSearch;
+      });
+    }
+
+    document.getElementById('applyBtn').onclick = () => renderTable(applyCurrentFilter());
+    document.getElementById('applyAllBtn').onclick = () => {
+      const val = statusAll.value;
+      if (!val) return;
+      records = records.map(r => ({...r, status:val}));
+      renderTable(applyCurrentFilter());
+      statusAll.value = "";
+    };
+
+    // init if already logged in
+    if (localStorage.getItem("attendance_admin")==="true"){
+      renderTable(records);
+    }
+  </script>
+</body>
+</html>
+
